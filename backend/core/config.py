@@ -1,7 +1,8 @@
 import os
 import json
 from pathlib import Path
-from pydantic_settings import BaseSettings
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Dict, Set
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -11,7 +12,15 @@ class Settings(BaseSettings):
     # 服务配置
     PORT: int = int(os.getenv("PORT", 8080))
     WORKERS: int = int(os.getenv("WORKERS", 3))
-    ADMIN_KEY: str = os.getenv("ADMIN_KEY", "admin")
+    ADMIN_KEY: str
+
+    @field_validator("ADMIN_KEY")
+    @classmethod
+    def validate_admin_key(cls, value: str) -> str:
+        key = value.strip()
+        if not key or key.casefold() in {"admin", "change-me-now"}:
+            raise ValueError("Set ADMIN_KEY to a private, randomly generated value")
+        return key
 
     # 并发配置（浏览器仅用于账号注册，不用于对话请求）
     BROWSER_POOL_SIZE: int = int(os.getenv("BROWSER_POOL_SIZE", 1))
@@ -48,8 +57,9 @@ class Settings(BaseSettings):
     CONTEXT_ALLOWED_GENERATED_EXTS: str = os.getenv("CONTEXT_ALLOWED_GENERATED_EXTS", "txt,md,json,log")
     CONTEXT_ALLOWED_USER_EXTS: str = os.getenv("CONTEXT_ALLOWED_USER_EXTS", "txt,md,json,log,xml,yaml,yml,csv,html,css,py,js,ts,java,c,cpp,cs,php,go,rb,sh,zsh,ps1,bat,cmd,pdf,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,webp,gif,tiff,bmp,svg")
 
-    class Config:
-        env_file = ".env"
+    model_config = SettingsConfigDict(
+        env_file=BASE_DIR / ".env", extra="ignore", hide_input_in_errors=True,
+    )
 
 API_KEYS_FILE = DATA_DIR / "api_keys.json"
 

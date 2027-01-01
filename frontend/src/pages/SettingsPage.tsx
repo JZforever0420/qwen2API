@@ -212,7 +212,7 @@ export default function SettingsPage() {
                 type="password"
                 value={sessionKey}
                 onChange={e => setSessionKey(e.target.value)}
-                placeholder="sk-qwen-... 或默认管理员密钥 admin"
+                placeholder="输入已配置的管理密钥或 API Key"
                 className="flex h-10 flex-1 min-w-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm"
               />
               <Button onClick={handleSaveSessionKey}>保存</Button>

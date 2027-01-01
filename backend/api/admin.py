@@ -14,7 +14,7 @@ def verify_admin(authorization: str = Header(None)):
 
     from backend.core.config import API_KEYS, settings as backend_settings
 
-    # 允许使用默认管理员 Key (ADMIN_KEY) 或者任何已生成的 API_KEYS 作为管理凭证
+    # 允许使用已配置的管理员 Key (ADMIN_KEY) 或者任何已生成的 API_KEYS 作为管理凭证
     if token != backend_settings.ADMIN_KEY and token not in API_KEYS:
         raise HTTPException(status_code=403, detail="Forbidden: Admin Key Mismatch")
     return token

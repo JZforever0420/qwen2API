@@ -13,6 +13,7 @@ services:
       - ./logs:/workspace/logs
     shm_size: "256m"
     environment:
+      ADMIN_KEY: "${ADMIN_KEY:?Set ADMIN_KEY in .env or the shell}"
       PYTHONIOENCODING: utf-8
       PORT: "7860"
       WORKERS: "1"

@@ -67,3 +67,9 @@ test_*.py
 .dockerignore
 Dockerfile*
 docker-compose*.yml
+
+# Local accounts and provider credentials
+backend/accounts.json
+backend/data/
+backend/.env
+backend/.env.*

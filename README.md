@@ -272,6 +272,7 @@ services:
       - ./logs:/workspace/logs
     shm_size: '256m'
     environment:
+      ADMIN_KEY: "${ADMIN_KEY:?Set ADMIN_KEY in .env or the shell}"
       PYTHONIOENCODING: utf-8
       PORT: "7860"
       ENGINE_MODE: "hybrid"
@@ -283,13 +284,13 @@ services:
       retries: 3
 ```
 
-#### 第三步：创建 `.env`（可选但推荐）
+#### 第三步  配置管理密钥
 
-建议至少写入以下内容：
+启动前请在项目根目录的 `.env` 或终端环境中设置 `ADMIN_KEY`。每个实例都应使用密码管理器生成的独立随机值。空值和旧示例值不能用于登录。
 
 ```env
 # ========== 必须修改 ==========
-ADMIN_KEY=change-me-now              # 管理台登录密钥，必须修改为强密码！
+ADMIN_KEY=
 
 # ========== 基础配置 ==========
 PORT=7860                            # 服务监听端口
@@ -318,7 +319,7 @@ UPLOADED_FILES_FILE=/workspace/data/uploaded_files.json
 
 | 变量 | 默认值 | 说明 | 何时修改 |
 |------|--------|------|----------|
-| `ADMIN_KEY` | `admin` | 管理台登录密钥 | **必须修改**为强密码 |
+| `ADMIN_KEY` | 无默认值 | 管理台登录密钥 | 启动前必须设置 |
 | `PORT` | `7860` | 服务监听端口 | 端口冲突时修改 |
 | `WORKERS` | `1` | Uvicorn worker 数量 | **必须保持 1**，多 worker 会导致数据冲突 |
 | `LOG_LEVEL` | `INFO` | 日志级别 | 调试时改为 `DEBUG`，生产环境改为 `WARNING` |
@@ -439,7 +440,7 @@ python start.py
 
 | 参数 | 默认值 | 说明 |
 |---|---|---|
-| `ADMIN_KEY` | `change-me-now` / `admin` | 管理台管理员密钥。建议部署后立即修改。 |
+| `ADMIN_KEY` | 无默认值 | 启动前必须设置独立的管理密钥。 |
 | `PORT` | `7860` | 后端服务监听端口。 |
 | `WORKERS` | `1` 或 `3` | Uvicorn worker 数量。单实例环境建议 1。 |
 | `REGISTER_SECRET` | 空 | 用户注册密钥。为空时表示不限制注册。 |
@@ -521,6 +522,7 @@ services:
       - ./logs:/workspace/logs
     shm_size: '256m'
     environment:
+      ADMIN_KEY: "${ADMIN_KEY:?Set ADMIN_KEY in .env or the shell}"
       PYTHONIOENCODING: utf-8
       PORT: "7860"
       ENGINE_MODE: "hybrid"
@@ -981,16 +983,9 @@ curl http://127.0.0.1:7860/anthropic/v1/messages \
 
 ### 1. `.env` 不存在会怎样
 
-如果 Compose 版本支持：
+在启动进程的环境中设置 `ADMIN_KEY` 也可以。未设置时，仓库的 Compose 配置和本地后端均会中止启动。使用第三方镜像时也请单独核对镜像的认证设置。
 
-```yaml
-env_file:
-  - path: .env
-    required: false
-```
-
-则 `.env` 不存在时仍可启动，使用镜像默认配置。  
-但正式部署建议始终创建 `.env`，至少设置 `ADMIN_KEY`。
+账号文件只保存在本地。默认使用 `data/accounts.json`，空模板见 `data/accounts.example.json`。请不要提交运行数据、令牌或个人账号信息。
 
 ### 2. 服务器无法下载 Camoufox
 
